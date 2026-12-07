@@ -1,0 +1,27 @@
+# ==============================================================================
+# NEWS & ANNOUNCEMENTS
+# ==============================================================================
+# Keep items in reverse-chronological order (newest first).
+#
+# Full Example Entry (showing all optional fields):
+#   - id: "conf-2025"
+#     date: "2025-05"
+#     title: "Paper accepted to Conference 2025!"
+#     summary: "Our work on modular benchmarking will be presented this spring."
+#     link: "https://example.edu/paper"
+
+items:
+  - id: "new-role"
+    date: "2025-09"
+    title: "Joined Example Institute as Senior Researcher"
+    summary: "Excited to lead new projects on applied modeling and open-source systems."
+
+  - id: "journal-2025"
+    date: "2025-04"
+    title: "Article accepted to Journal of Applied Systems"
+    summary: "Reproducible benchmarking and error analysis for large-scale simulations."
+
+  - id: "award-2024"
+    date: "2024-05"
+    title: "Best Paper Finalist at Annual Systems Conference"
+    summary: "Presented our low-latency telemetry and diagnostic pipeline."

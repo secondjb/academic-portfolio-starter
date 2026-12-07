@@ -1,0 +1,63 @@
+# ==============================================================================
+# PROJECTS & DEMOS
+# ==============================================================================
+# Each entry under `projects:` renders as a project card.
+#
+# Full Example Entry (showing all optional fields):
+#   - id: "unique-slug"
+#     title: "Project Title"
+#     subtitle: "Optional short subtitle or organization"
+#     year: 2025
+#     featured: true
+#     summary: "2-3 sentence overview of the problem and your approach."
+#     impact: "Optional 1-line quantified result (e.g., 3x throughput improvement)."
+#     tags: ["Systems", "Python", "Visualization"]
+#     media:
+#       type: "youtube"          # "youtube" | "video" | "image"
+#       src: "https://www.youtube.com/watch?v=M7lc1UVf-VE"
+#       alt: "Project demo video"
+#       poster: "/media/poster.jpg"  # Optional poster for local video
+#     links:
+#       - label: "Paper PDF"
+#         url: "/media/paper.pdf"
+#       - label: "Code"
+#         url: "https://github.com/"
+
+projects:
+  - id: "project-alpha"
+    title: "Modular Simulation & Benchmarking Toolkit"
+    subtitle: "Open-Source Framework & Validation Suite"
+    year: 2025
+    featured: true
+    summary: "Designed and implemented a lightweight benchmarking framework for comparing numerical solvers under reproducible workloads and automated regression checks."
+    impact: "Cut experiment setup time by 50% and adopted across three partner teams."
+    tags:
+      - "Systems"
+      - "Benchmarking"
+      - "Open Source"
+    media:
+      type: "image"
+      src: "/media/project-placeholder.svg"
+      alt: "Project architecture placeholder diagram"
+    links:
+      - label: "Code"
+        url: "https://github.com/"
+
+  - id: "project-beta"
+    title: "Real-Time Telemetry & Interactive Demo"
+    subtitle: "Prototype Pipeline & Visual Inspection"
+    year: 2024
+    featured: true
+    summary: "Built an end-to-end streaming pipeline with low-latency diagnostics and an interactive web dashboard for live test runs."
+    impact: "Sustained sub-20 ms end-to-end latency across 1,000+ concurrent streams."
+    tags:
+      - "Streaming"
+      - "TypeScript"
+      - "Diagnostics"
+    media:
+      type: "youtube"
+      src: "https://www.youtube.com/watch?v=M7lc1UVf-VE"
+      alt: "Sample YouTube video embed"
+    links:
+      - label: "Preprint"
+        url: "https://arxiv.org/"

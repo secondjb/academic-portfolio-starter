@@ -1,0 +1,50 @@
+# ==============================================================================
+# COLOR & THEME CONFIGURATION
+# ==============================================================================
+# Edit any hex color below to customize your site's palette without touching code.
+#
+# Quick Presets (copy-paste any block below to replace the active values):
+#
+# --- Slate Minimal (Default) ---
+# background: "#f8fafc"
+# surface: "#ffffff"
+# text: "#0f172a"
+# mutedText: "#475569"
+# border: "#e2e8f0"
+# accent: "#0f172a"
+# accentText: "#ffffff"
+#
+# --- Cobalt Academic ---
+# background: "#f8fafc"
+# surface: "#ffffff"
+# text: "#0f172a"
+# mutedText: "#475569"
+# border: "#e2e8f0"
+# accent: "#1d4ed8"
+# accentText: "#ffffff"
+#
+# --- Warm Editorial ---
+# background: "#faf8f5"
+# surface: "#ffffff"
+# text: "#1c1917"
+# mutedText: "#57534e"
+# border: "#e7e5e4"
+# accent: "#9a3412"
+# accentText: "#ffffff"
+#
+# --- Dark Studio ---
+# background: "#09090b"
+# surface: "#18181b"
+# text: "#fafafa"
+# mutedText: "#a1a1aa"
+# border: "#27272a"
+# accent: "#e4e4e7"
+# accentText: "#09090b"
+
+background: "#f8fafc"
+surface: "#ffffff"
+text: "#0f172a"
+mutedText: "#475569"
+border: "#e2e8f0"
+accent: "#0f172a"
+accentText: "#ffffff"

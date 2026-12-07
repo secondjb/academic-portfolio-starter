@@ -1,0 +1,68 @@
+# ==============================================================================
+# PROFILE & SITE CONFIGURATION
+# ==============================================================================
+# Edit this file to update your bio, links, CV path, and which tabs appear.
+# Tip: Comments start with "#". Be careful to keep indentation consistent (2 spaces).
+
+name: "Jordan Taylor"
+
+# Any name variants listed here will be automatically bolded in your
+# Publications list (supports "First Last" or "Last, First" in BibTeX).
+authorNameVariants:
+  - "Jordan Taylor"
+  - "J. Taylor"
+  - "Jordan M. Taylor"
+
+role: "Researcher & Systems Engineer"
+affiliation: "Example Institute / Organization"
+tagline: "Building reliable systems, applied research tools, and open-source software."
+email: "jordan.taylor@example.com"
+
+# Put your CV/Resume PDF in public/cv.pdf and reference it as "/cv.pdf"
+cvPath: "/cv.pdf"
+
+# Optional headshot in public/media/ (leave commented out or empty if not used)
+# avatar: "/media/headshot.jpg"
+
+# Each item in `bio` renders as a paragraph in the About section.
+bio:
+  - "I am a researcher and engineer focused on designing practical, well-tested systems that bridge theory and real-world deployment."
+  - "My work spans applied modeling, rapid prototyping, and open-source tooling across collaborative academic and industry teams."
+
+researchInterests:
+  - "Systems Design"
+  - "Applied Modeling"
+  - "Data & Simulation"
+  - "Open-Source Tooling"
+
+# External profile links shown in the header / About section.
+# Supported icon hints: scholar, orcid, github, linkedin, mail, link
+links:
+  - label: "Google Scholar"
+    url: "https://scholar.google.com/"
+    icon: "scholar"
+  - label: "ORCID"
+    url: "https://orcid.org/"
+    icon: "orcid"
+  - label: "GitHub"
+    url: "https://github.com/"
+    icon: "github"
+  - label: "LinkedIn"
+    url: "https://www.linkedin.com/"
+    icon: "linkedin"
+
+# Toggle sections/tabs on or off without touching React code.
+tabs:
+  about: true
+  projects: true
+  publications: true
+  timeline: true
+  news: true
+  cv: true
+  funFacts: true
+
+# Optional items shown when `tabs.funFacts` is true.
+funFacts:
+  - "Enjoy restoring vintage electronics and mechanical keyboards."
+  - "Weekend trail runner and amateur coffee roaster."
+  - "Always keep a pocket notebook for quick back-of-the-envelope sketches."

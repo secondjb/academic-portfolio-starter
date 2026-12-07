@@ -1,0 +1,50 @@
+# ==============================================================================
+# EXPERIENCE & EDUCATION TIMELINE
+# ==============================================================================
+# Categories: "education" | "research" | "industry" | "award"
+#
+# Full Example Entry (showing all optional fields):
+#   - id: "example-role"
+#     category: "education"
+#     title: "Degree or Role Title"
+#     organization: "Example University or Company"
+#     location: "City, State"
+#     dateRange: "2020 – 2025"
+#     description: "Brief summary of focus, thesis, or key responsibilities."
+#     highlights:
+#       - "Notable fellowship, award, or milestone"
+
+entries:
+  - id: "current-role"
+    category: "research"
+    title: "Senior Researcher & Systems Engineer"
+    organization: "Example Institute"
+    location: "Boston, MA"
+    dateRange: "2025 – Present"
+    description: "Leading architecture and validation for applied modeling and open-source tooling."
+
+  - id: "grad-school"
+    category: "education"
+    title: "M.S. / Graduate Studies in Applied Science"
+    organization: "Example University"
+    location: "Ann Arbor, MI"
+    dateRange: "2020 – 2024"
+    description: "Focused on numerical methods, experimental validation, and reproducible software."
+    highlights:
+      - "Graduate Research Fellowship"
+      - "Best Paper Finalist, Annual Conference 2024"
+
+  - id: "industry-role"
+    category: "industry"
+    title: "Engineering Intern"
+    organization: "Example Tech R&D"
+    location: "San Francisco, CA"
+    dateRange: "Summer 2023"
+    description: "Built and benchmarked an automated testing pipeline for production deployments."
+
+  - id: "undergrad"
+    category: "education"
+    title: "B.S. in Engineering & Computer Science"
+    organization: "State University"
+    location: "Madison, WI"
+    dateRange: "2016 – 2020"
