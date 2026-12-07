@@ -40,6 +40,10 @@ export interface ProfileLink {
 }
 
 export interface ProfileData {
+  /** Browser tab title (defaults to "<name> — <role>" if omitted) */
+  siteTitle?: string;
+  /** Path to browser tab icon / logo in public/, e.g. "/favicon.svg" */
+  favicon?: string;
   /** Full display name, e.g. "Jordan Taylor" */
   name: string;
   /** Variations of your name to auto-bold in publication author lists */

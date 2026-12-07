@@ -4,6 +4,10 @@
 # Edit this file to update your bio, links, CV path, and which tabs appear.
 # Tip: Comments start with "#". Be careful to keep indentation consistent (2 spaces).
 
+# Browser tab title and favicon/logo (put custom icon in public/)
+siteTitle: "Jordan Taylor — Portfolio"
+favicon: "/favicon.svg"
+
 name: "Jordan Taylor"
 
 # Any name variants listed here will be automatically bolded in your

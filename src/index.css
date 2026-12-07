@@ -9,6 +9,19 @@
     --border: #e2e8f0;
     --accent: #0f172a;
     --accent-text: #ffffff;
+    --badge-selected-bg: #dbeafe;
+    --badge-selected-text: #1d4ed8;
+    --badge-note-bg: #fef3c7;
+    --badge-note-text: #92400e;
+    --badge-success-text: #059669;
+  }
+
+  :root[data-theme='dark'] {
+    --badge-selected-bg: rgba(59, 130, 246, 0.2);
+    --badge-selected-text: #93c5fd;
+    --badge-note-bg: rgba(245, 158, 11, 0.22);
+    --badge-note-text: #fcd34d;
+    --badge-success-text: #34d399;
   }
 
   html {

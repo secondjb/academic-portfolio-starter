@@ -70,12 +70,24 @@ export function PublicationItem({
           </span>
           <span>{entry.year}</span>
           {entry.selected && (
-            <span className="rounded bg-blue-500/10 px-2 py-0.5 text-blue-600">
+            <span
+              className="rounded px-2 py-0.5 font-medium"
+              style={{
+                backgroundColor: 'var(--badge-selected-bg)',
+                color: 'var(--badge-selected-text)',
+              }}
+            >
               Selected
             </span>
           )}
           {entry.note && (
-            <span className="rounded bg-amber-500/15 px-2 py-0.5 text-amber-700">
+            <span
+              className="rounded px-2 py-0.5 font-medium"
+              style={{
+                backgroundColor: 'var(--badge-note-bg)',
+                color: 'var(--badge-note-text)',
+              }}
+            >
               {entry.note}
             </span>
           )}
@@ -185,7 +197,10 @@ export function PublicationItem({
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              <Check
+                className="h-3.5 w-3.5"
+                style={{ color: 'var(--badge-success-text)' }}
+              />
               Copied BibTeX
             </>
           ) : (

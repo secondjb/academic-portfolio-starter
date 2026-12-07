@@ -73,7 +73,16 @@ export function App() {
   const activePalette = themeMode === 'dark' ? theme.dark : theme.light;
 
   useEffect(() => {
-    document.title = `${profile.name} — ${profile.role}`;
+    document.title = profile.siteTitle ?? `${profile.name} — ${profile.role}`;
+    if (profile.favicon) {
+      let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = profile.favicon;
+    }
   }, []);
 
   useEffect(() => {
@@ -85,6 +94,7 @@ export function App() {
     root.style.setProperty('--border', activePalette.border);
     root.style.setProperty('--accent', activePalette.accent);
     root.style.setProperty('--accent-text', activePalette.accentText);
+    root.dataset.theme = themeMode;
     root.style.colorScheme = themeMode;
     window.localStorage.setItem(THEME_STORAGE_KEY, themeMode);
   }, [activePalette, themeMode]);
