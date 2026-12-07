@@ -30,7 +30,8 @@ The owner plans to manually edit content files later (often directly in GitHub's
 - **Local `.mp4`/`.webm`** in `public/media/` only for short, compressed clips (<10 MB). If the user drops a large video (>10 MB), warn them and offer an `ffmpeg` one-liner to compress it before committing.
 - Never commit build artifacts (`dist/`) or huge raw files.
 
-## 5. Verification Before Finishing
+## 5. Verification & Git Commit Before Finishing
 Before declaring any change done:
 1. Run `npm run build` and fix any TypeScript, YAML, or BibTeX parse errors.
 2. Verify responsive layout (desktop + mobile) and check that media embeds and hover animations work cleanly without layout shift.
+3. Always stage and commit your verified changes (`git add` + `git commit` with a concise, descriptive message) before finishing so work is never left uncommitted.

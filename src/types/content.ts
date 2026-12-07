@@ -7,7 +7,9 @@ export type TabId =
   | 'cv'
   | 'funFacts';
 
-export interface ThemeConfig {
+export type ThemeMode = 'light' | 'dark';
+
+export interface ThemePalette {
   /** Page background color (hex, e.g. "#f8fafc") */
   background: string;
   /** Card and header surface color (hex, e.g. "#ffffff") */
@@ -22,6 +24,13 @@ export interface ThemeConfig {
   accent: string;
   /** Text color placed on top of the accent color */
   accentText: string;
+}
+
+export interface ThemeConfig {
+  /** Default mode on first visit: "system" | "light" | "dark" */
+  defaultMode: 'system' | ThemeMode;
+  light: ThemePalette;
+  dark: ThemePalette;
 }
 
 export interface ProfileLink {

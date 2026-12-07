@@ -1,6 +1,14 @@
-import { type CSSProperties, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
-import { ExternalLink, FileDown, FileText, Mail } from 'lucide-react';
+import {
+  ExternalLink,
+  FileDown,
+  FileText,
+  Mail,
+  Moon,
+  Search,
+  Sun,
+} from 'lucide-react';
 import profile from './content/profile.yaml';
 import projectsData from './content/projects.yaml';
 import timelineData from './content/timeline.yaml';
@@ -9,9 +17,10 @@ import publications from './content/publications.bib';
 import theme from './content/theme.yaml';
 import { MediaEmbed } from './components/MediaEmbed';
 import { PublicationItem } from './components/PublicationItem';
-import type { TabId } from './types/content';
+import type { TabId, ThemeMode } from './types/content';
 
 const CURRENT_YEAR = new Date().getFullYear();
+const THEME_STORAGE_KEY = 'portfolio-theme-mode';
 
 const TAB_LABELS: Record<TabId, string> = {
   about: 'About',
@@ -23,6 +32,27 @@ const TAB_LABELS: Record<TabId, string> = {
   funFacts: 'Fun Facts',
 };
 
+function getInitialThemeMode(): ThemeMode {
+  if (typeof window !== 'undefined') {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    if (theme.defaultMode === 'light' || theme.defaultMode === 'dark') {
+      return theme.defaultMode;
+    }
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+  }
+  return theme.defaultMode === 'dark' ? 'dark' : 'light';
+}
+
+function getTabFromHash(enabledTabs: TabId[]): TabId {
+  if (typeof window === 'undefined') return enabledTabs[0] ?? 'about';
+  const hash = window.location.hash.replace(/^#/, '') as TabId;
+  if (enabledTabs.includes(hash)) return hash;
+  return enabledTabs[0] ?? 'about';
+}
+
 export function App() {
   const enabledTabs = useMemo(
     () =>
@@ -30,16 +60,93 @@ export function App() {
     []
   );
 
-  const [activeTab, setActiveTab] = useState<TabId>(enabledTabs[0] ?? 'about');
-  const [pubFilter, setPubFilter] = useState<'all' | 'selected'>('all');
+  const [activeTab, setActiveTab] = useState<TabId>(() =>
+    getTabFromHash(enabledTabs)
+  );
+  const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialThemeMode);
+
+  // Filters
+  const [pubFilter, setPubFilter] = useState<string>('all');
+  const [pubQuery, setPubQuery] = useState('');
+  const [projectTag, setProjectTag] = useState<string>('all');
+
+  const activePalette = themeMode === 'dark' ? theme.dark : theme.light;
+
+  useEffect(() => {
+    document.title = `${profile.name} — ${profile.role}`;
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--bg', activePalette.background);
+    root.style.setProperty('--surface', activePalette.surface);
+    root.style.setProperty('--text', activePalette.text);
+    root.style.setProperty('--muted', activePalette.mutedText);
+    root.style.setProperty('--border', activePalette.border);
+    root.style.setProperty('--accent', activePalette.accent);
+    root.style.setProperty('--accent-text', activePalette.accentText);
+    root.style.colorScheme = themeMode;
+    window.localStorage.setItem(THEME_STORAGE_KEY, themeMode);
+  }, [activePalette, themeMode]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setActiveTab(getTabFromHash(enabledTabs));
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [enabledTabs]);
+
+  const handleSelectTab = (tab: TabId) => {
+    setActiveTab(tab);
+    if (window.location.hash !== `#${tab}`) {
+      window.history.replaceState(null, '', `#${tab}`);
+    }
+  };
+
+  const projectTags = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of projectsData.projects) {
+      for (const t of p.tags) set.add(t);
+    }
+    return Array.from(set);
+  }, []);
+
+  const filteredProjects = useMemo(() => {
+    if (projectTag === 'all') return projectsData.projects;
+    return projectsData.projects.filter((p) => p.tags.includes(projectTag));
+  }, [projectTag]);
+
+  const pubTags = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of publications) {
+      for (const t of p.tags ?? []) set.add(t);
+    }
+    return Array.from(set);
+  }, []);
 
   const sortedPublications = useMemo(() => {
-    const sorted = [...publications].sort((a, b) => b.year - a.year);
-    if (pubFilter === 'selected') {
-      return sorted.filter((pub) => pub.selected);
-    }
-    return sorted;
-  }, [pubFilter]);
+    const q = pubQuery.trim().toLowerCase();
+    return [...publications]
+      .sort((a, b) => b.year - a.year)
+      .filter((pub) => {
+        if (pubFilter === 'selected' && !pub.selected) return false;
+        if (
+          pubFilter !== 'all' &&
+          pubFilter !== 'selected' &&
+          !(pub.tags ?? []).includes(pubFilter)
+        ) {
+          return false;
+        }
+        if (!q) return true;
+        return (
+          pub.title.toLowerCase().includes(q) ||
+          pub.venue.toLowerCase().includes(q) ||
+          String(pub.year).includes(q) ||
+          pub.authors.some((a) => a.toLowerCase().includes(q))
+        );
+      });
+  }, [pubFilter, pubQuery]);
 
   const experienceEntries = useMemo(
     () =>
@@ -65,29 +172,18 @@ export function App() {
     return selected.length > 0 ? selected : sorted;
   }, []);
 
-  const themeVars = {
-    '--bg': theme.background,
-    '--surface': theme.surface,
-    '--text': theme.text,
-    '--muted': theme.mutedText,
-    '--border': theme.border,
-    '--accent': theme.accent,
-    '--accent-text': theme.accentText,
-  } as CSSProperties;
-
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className="min-h-screen"
+        className="min-h-screen transition-colors duration-150"
         style={{
-          ...themeVars,
           backgroundColor: 'var(--bg)',
           color: 'var(--text)',
         }}
       >
         {/* Header */}
         <header
-          className="border-b"
+          className="border-b print:border-b-0"
           style={{
             backgroundColor: 'var(--surface)',
             borderColor: 'var(--border)',
@@ -95,23 +191,36 @@ export function App() {
         >
           <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  {profile.name}
-                </h1>
-                <p className="mt-1 text-base font-medium" style={{ color: 'var(--muted)' }}>
-                  {profile.role}
-                </p>
-                <p className="text-sm" style={{ color: 'var(--muted)' }}>
-                  {profile.affiliation}
-                </p>
+              <div className="flex items-center gap-4">
+                {profile.avatar && (
+                  <img
+                    src={profile.avatar}
+                    alt={profile.name}
+                    className="h-16 w-16 shrink-0 rounded-full border object-cover"
+                    style={{ borderColor: 'var(--border)' }}
+                  />
+                )}
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                    {profile.name}
+                  </h1>
+                  <p
+                    className="mt-1 text-base font-medium"
+                    style={{ color: 'var(--muted)' }}
+                  >
+                    {profile.role}
+                  </p>
+                  <p className="text-sm" style={{ color: 'var(--muted)' }}>
+                    {profile.affiliation}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 print:hidden">
                 {profile.tabs.cv ? (
                   <button
                     type="button"
-                    onClick={() => setActiveTab('cv')}
+                    onClick={() => handleSelectTab('cv')}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition-opacity hover:opacity-90"
                     style={{
                       backgroundColor: 'var(--accent)',
@@ -152,10 +261,33 @@ export function App() {
                     Email
                   </a>
                 )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'))
+                  }
+                  aria-label={`Switch to ${themeMode === 'dark' ? 'light' : 'dark'} mode`}
+                  title={`Switch to ${themeMode === 'dark' ? 'light' : 'dark'} mode`}
+                  className="inline-flex cursor-pointer items-center justify-center rounded-md border p-2 transition-opacity hover:opacity-80"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--text)',
+                  }}
+                >
+                  {themeMode === 'dark' ? (
+                    <Sun className="h-4 w-4" />
+                  ) : (
+                    <Moon className="h-4 w-4" />
+                  )}
+                </button>
               </div>
             </div>
 
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+            <p
+              className="mt-4 max-w-3xl text-sm leading-relaxed"
+              style={{ color: 'var(--muted)' }}
+            >
               {profile.tagline}
             </p>
 
@@ -179,7 +311,7 @@ export function App() {
             {/* Navigation Tabs */}
             <nav
               aria-label="Primary sections"
-              className="mt-6 flex flex-wrap gap-1 border-t pt-4"
+              className="mt-6 flex flex-wrap gap-1 border-t pt-4 print:hidden"
               style={{ borderColor: 'var(--border)' }}
             >
               {enabledTabs.map((tab) => {
@@ -188,7 +320,7 @@ export function App() {
                   <button
                     key={tab}
                     type="button"
-                    onClick={() => setActiveTab(tab)}
+                    onClick={() => handleSelectTab(tab)}
                     className="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-opacity hover:opacity-85"
                     style={
                       isActive
@@ -273,9 +405,59 @@ export function App() {
 
             {activeTab === 'projects' && (
               <section className="space-y-6">
-                <h2 className="text-lg font-semibold">Projects</h2>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold">Projects</h2>
+                  {projectTags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setProjectTag('all')}
+                        className="cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium"
+                        style={
+                          projectTag === 'all'
+                            ? {
+                                backgroundColor: 'var(--accent)',
+                                borderColor: 'var(--accent)',
+                                color: 'var(--accent-text)',
+                              }
+                            : {
+                                backgroundColor: 'var(--surface)',
+                                borderColor: 'var(--border)',
+                                color: 'var(--muted)',
+                              }
+                        }
+                      >
+                        All
+                      </button>
+                      {projectTags.map((tag) => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setProjectTag(tag)}
+                          className="cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium"
+                          style={
+                            projectTag === tag
+                              ? {
+                                  backgroundColor: 'var(--accent)',
+                                  borderColor: 'var(--accent)',
+                                  color: 'var(--accent-text)',
+                                }
+                              : {
+                                  backgroundColor: 'var(--surface)',
+                                  borderColor: 'var(--border)',
+                                  color: 'var(--muted)',
+                                }
+                          }
+                        >
+                          {tag}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <div className="grid gap-6 md:grid-cols-2">
-                  {projectsData.projects.map((project) => (
+                  {filteredProjects.map((project) => (
                     <article
                       key={project.id}
                       className="flex flex-col justify-between rounded-lg border p-5 shadow-xs"
@@ -376,55 +558,116 @@ export function App() {
               <section className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold">Publications</h2>
-                  <div
-                    className="flex gap-1 rounded-md border p-1 text-xs font-medium"
-                    style={{
-                      backgroundColor: 'var(--surface)',
-                      borderColor: 'var(--border)',
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setPubFilter('all')}
-                      className="cursor-pointer rounded px-2.5 py-1"
-                      style={
-                        pubFilter === 'all'
-                          ? {
-                              backgroundColor: 'var(--accent)',
-                              color: 'var(--accent-text)',
-                            }
-                          : { color: 'var(--muted)' }
-                      }
-                    >
-                      All ({publications.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPubFilter('selected')}
-                      className="cursor-pointer rounded px-2.5 py-1"
-                      style={
-                        pubFilter === 'selected'
-                          ? {
-                              backgroundColor: 'var(--accent)',
-                              color: 'var(--accent-text)',
-                            }
-                          : { color: 'var(--muted)' }
-                      }
-                    >
-                      Selected (
-                      {publications.filter((p) => p.selected).length})
-                    </button>
+                  <div className="relative w-full sm:w-64">
+                    <Search
+                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
+                      style={{ color: 'var(--muted)' }}
+                    />
+                    <input
+                      type="search"
+                      value={pubQuery}
+                      onChange={(e) => setPubQuery(e.target.value)}
+                      placeholder="Filter by title, author, venue..."
+                      aria-label="Filter publications"
+                      className="w-full rounded-md border py-1.5 pl-8 pr-3 text-xs outline-none"
+                      style={{
+                        backgroundColor: 'var(--surface)',
+                        borderColor: 'var(--border)',
+                        color: 'var(--text)',
+                      }}
+                    />
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  {sortedPublications.map((entry) => (
-                    <PublicationItem
-                      key={entry.key}
-                      entry={entry}
-                      ownerNameVariants={profile.authorNameVariants ?? [profile.name]}
-                    />
+                <div className="flex flex-wrap gap-1.5 text-xs font-medium">
+                  <button
+                    type="button"
+                    onClick={() => setPubFilter('all')}
+                    className="cursor-pointer rounded-md border px-2.5 py-1"
+                    style={
+                      pubFilter === 'all'
+                        ? {
+                            backgroundColor: 'var(--accent)',
+                            borderColor: 'var(--accent)',
+                            color: 'var(--accent-text)',
+                          }
+                        : {
+                            backgroundColor: 'var(--surface)',
+                            borderColor: 'var(--border)',
+                            color: 'var(--muted)',
+                          }
+                    }
+                  >
+                    All ({publications.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPubFilter('selected')}
+                    className="cursor-pointer rounded-md border px-2.5 py-1"
+                    style={
+                      pubFilter === 'selected'
+                        ? {
+                            backgroundColor: 'var(--accent)',
+                            borderColor: 'var(--accent)',
+                            color: 'var(--accent-text)',
+                          }
+                        : {
+                            backgroundColor: 'var(--surface)',
+                            borderColor: 'var(--border)',
+                            color: 'var(--muted)',
+                          }
+                    }
+                  >
+                    Selected ({publications.filter((p) => p.selected).length})
+                  </button>
+                  {pubTags.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setPubFilter(tag)}
+                      className="cursor-pointer rounded-md border px-2.5 py-1"
+                      style={
+                        pubFilter === tag
+                          ? {
+                              backgroundColor: 'var(--accent)',
+                              borderColor: 'var(--accent)',
+                              color: 'var(--accent-text)',
+                            }
+                          : {
+                              backgroundColor: 'var(--surface)',
+                              borderColor: 'var(--border)',
+                              color: 'var(--muted)',
+                            }
+                      }
+                    >
+                      {tag}
+                    </button>
                   ))}
+                </div>
+
+                <div className="space-y-3">
+                  {sortedPublications.length === 0 ? (
+                    <p
+                      className="rounded-lg border p-6 text-center text-sm"
+                      style={{
+                        backgroundColor: 'var(--surface)',
+                        borderColor: 'var(--border)',
+                        color: 'var(--muted)',
+                      }}
+                    >
+                      No publications match your current filter.
+                    </p>
+                  ) : (
+                    sortedPublications.map((entry) => (
+                      <PublicationItem
+                        key={entry.key}
+                        entry={entry}
+                        ownerNameVariants={
+                          profile.authorNameVariants ?? [profile.name]
+                        }
+                      />
+                    ))
+                  )}
                 </div>
               </section>
             )}
@@ -545,7 +788,7 @@ export function App() {
                       download
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition-opacity hover:opacity-90"
+                      className="inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition-opacity hover:opacity-90 print:hidden"
                       style={{
                         backgroundColor: 'var(--accent)',
                         color: 'var(--accent-text)',
@@ -704,8 +947,8 @@ export function App() {
                       {profile.tabs.publications && (
                         <button
                           type="button"
-                          onClick={() => setActiveTab('publications')}
-                          className="cursor-pointer text-xs font-medium underline underline-offset-4 hover:opacity-80"
+                          onClick={() => handleSelectTab('publications')}
+                          className="cursor-pointer text-xs font-medium underline underline-offset-4 hover:opacity-80 print:hidden"
                           style={{ color: 'var(--muted)' }}
                         >
                           View all ({publications.length})
@@ -823,7 +1066,7 @@ export function App() {
         </main>
 
         <footer
-          className="mx-auto max-w-4xl border-t px-4 py-6 text-xs sm:px-6"
+          className="mx-auto max-w-4xl border-t px-4 py-6 text-xs sm:px-6 print:hidden"
           style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
         >
           © {CURRENT_YEAR} {profile.name}

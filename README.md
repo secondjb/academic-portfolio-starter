@@ -5,15 +5,16 @@ Content-separated portfolio template for researchers, engineers, and technical b
 ## What's Included
 
 - **`src/content/`** — All editable site data (no React edits needed for content updates):
-  - `profile.yaml`: Bio, links, CV path, author name variants (auto-bolded in publications), and tab toggles.
-  - `projects.yaml`: Project cards with tags, impact summary, links, and media.
+  - `profile.yaml`: Bio, links, optional avatar, CV path, author name variants (auto-bolded in publications), and tab toggles.
+  - `projects.yaml`: Project cards with tag filtering, impact summary, links, and media.
   - `timeline.yaml`: Education, research, industry roles, and awards.
   - `news.yaml`: Dated announcements.
-  - `theme.yaml`: Color palette config (background, surface, text, borders, accent) with copy-paste presets.
-  - `publications.bib`: Standard BibTeX parsed at build time via `@retorquere/bibtex-parser` (supports `pdf`, `code`, `video`, `selected`, `note`, `tags` + one-click Copy BibTeX).
+  - `theme.yaml`: `light` and `dark` color palettes (`defaultMode: "system" | "light" | "dark"`), switchable via the top-right theme toggle.
+  - `publications.bib`: Standard BibTeX parsed at build time via `@retorquere/bibtex-parser` (search + tag/selected filtering, `pdf`, `code`, `video`, `selected`, `note`, `tags` + one-click Copy BibTeX).
+- **CV Page (`#cv`)** — Structured, print-friendly CV view composed from your content files, plus a PDF download button (`public/cv.pdf`).
+- **URL Hash Routing** — Direct links to tabs (`#about`, `#projects`, `#publications`, `#timeline`, `#news`, `#cv`, `#funFacts`).
 - **`src/components/MediaEmbed.tsx`** — Supports YouTube URLs, local `.mp4`/`.webm` clips (`public/media/`, keep `<10 MB`), and images/GIFs.
-- **`public/cv.pdf`** — Placeholder CV PDF.
-- **`AGENTS.md` & `CLAUDE.md`** — Enforces a brainstorming-first workflow, strict content/code separation, and build verification for AI coding agents.
+- **`AGENTS.md` & `CLAUDE.md`** — Enforces a brainstorming-first workflow, strict content/code separation, build verification, and committing completed work.
 - **`.agent/skills/` & `.claude/skills/`** — Preinstalled `frontend-design` and `superpowers` skills.
 - **`vercel.json`** — SPA routing rewrite for Vercel deployments.
 

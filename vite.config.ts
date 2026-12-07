@@ -60,13 +60,17 @@ function validateContentYaml(data: unknown, filePath: string) {
       assertString(item.title, `items[${idx}].title`, filePath);
     }
   } else if (baseName === 'theme.yaml') {
-    assertString(data.background, 'background', filePath);
-    assertString(data.surface, 'surface', filePath);
-    assertString(data.text, 'text', filePath);
-    assertString(data.mutedText, 'mutedText', filePath);
-    assertString(data.border, 'border', filePath);
-    assertString(data.accent, 'accent', filePath);
-    assertString(data.accentText, 'accentText', filePath);
+    assertString(data.defaultMode, 'defaultMode', filePath);
+    if (!['system', 'light', 'dark'].includes(String(data.defaultMode))) {
+      throw new Error(`[${filePath}] "defaultMode" must be "system", "light", or "dark".`);
+    }
+    for (const mode of ['light', 'dark'] as const) {
+      assertRecord(data[mode], mode, filePath);
+      const palette = data[mode] as Record<string, unknown>;
+      for (const field of ['background', 'surface', 'text', 'mutedText', 'border', 'accent', 'accentText']) {
+        assertString(palette[field], `${mode}.${field}`, filePath);
+      }
+    }
   }
 }
 
