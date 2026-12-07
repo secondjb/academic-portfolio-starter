@@ -3,7 +3,7 @@
 ## 1. Mandatory Brainstorming-First Workflow
 The owner of this repo wants a great personal/professional site without babysitting code. **Do NOT write UI code or redesign pages until you have aligned on design and structure.**
 
-1. Use the `superpowers` brainstorming/planning approach first.
+1. At the start of every conversation, invoke/read `using-superpowers` (`.agent/skills/using-superpowers/SKILL.md`) before ANY response, and use the `superpowers` brainstorming/planning approach first.
 2. Interview the user with **focused, multiple-choice questions (max 3–4 at a time)** to lock down:
    - Aesthetic direction (offer 3 concrete, distinct options tailored to their field—e.g., *Swiss Technical / Grid-driven*, *Editorial Minimal*, *Modern Dark/Light Studio*).
    - Which tabs/sections to enable (About, Projects, Publications, Timeline, News, Fun Facts, CV/Resume).
